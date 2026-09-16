@@ -113,6 +113,35 @@ public sealed class DailyKpiTests
         Assert.All(result.StoreResults, store => { Assert.Null(store.Traffic); Assert.Null(store.ConversionRate); });
     }
     [Fact]
+    public async Task FullTenShopCatalogIsReturnedWithoutSales()
+    {
+        var shops = Enumerable.Range(1, 10).Select(id => new Shop { ShopIdentifier = id, Name = $"Shop {id}" }).ToArray();
+        var result = await new DailyKpiService(new Repository(new([], [], [], shops, 0)), new TestLogger())
+            .GetDailyKpisAsync(Day, CancellationToken.None);
+        Assert.Equal(10, result.StoreResults.Count);
+        Assert.All(result.StoreResults, store =>
+        {
+            Assert.Equal(0, store.Revenue);
+            Assert.Equal(0, store.TransactionCount);
+            Assert.Equal(0, store.Upt);
+            Assert.Equal(0, store.Atv);
+            Assert.Equal(0, store.MvpPercentage);
+            Assert.Null(store.Traffic);
+            Assert.Null(store.ConversionRate);
+        });
+    }
+
+    [Fact]
+    public async Task StoreWithoutSalesIsIncludedAlongsideActiveStore()
+    {
+        var result = await Calculate([Sale()]);
+        Assert.Equal(2, result.StoreResults.Count);
+        Assert.Equal(100, result.Revenue);
+        Assert.Equal(100, result.StoreResults[0].Revenue);
+        Assert.Equal(0, result.StoreResults[1].Revenue);
+        Assert.Equal("Second", result.StoreResults[1].ShopName);
+    }
+    [Fact]
     public async Task AmbiguousSaleStoreJoinFailsSafely() =>
         await Assert.ThrowsAsync<DataverseException>(() => Calculate([Sale(), Sale(shop: 2)]));
 

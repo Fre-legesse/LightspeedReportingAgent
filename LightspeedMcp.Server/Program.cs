@@ -2,6 +2,7 @@ using Azure.Core;
 using Azure.Identity;
 using LightspeedMcp.Server.Configuration;
 using LightspeedMcp.Server.Data;
+using LightspeedMcp.Server.McpTools;
 using LightspeedMcp.Server.Services;
 using Microsoft.Extensions.Options;
 
@@ -24,7 +25,33 @@ builder.Services.AddScoped<IDataverseMetadataService, DataverseMetadataService>(
 builder.Services.AddScoped<IDailyKpiRepository, DailyKpiRepository>();
 builder.Services.AddScoped<IDailyKpiService, DailyKpiService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly(typeof(ReportingTools).Assembly,
+        new System.Text.Json.JsonSerializerOptions(ModelContextProtocol.McpJsonUtilities.DefaultOptions)
+        {
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.Never
+        });
 var app = builder.Build();
+
+// Phase 5 is local development only. Production authentication is a later phase.
+if (app.Environment.IsDevelopment())
+{
+    app.UseWhen(context => context.Request.Path.StartsWithSegments("/mcp"), branch =>
+        branch.Use(async (context, next) =>
+        {
+            var remote = context.Connection.RemoteIpAddress;
+            var host = context.Request.Host.Host;
+            if (remote is null || !System.Net.IPAddress.IsLoopback(remote)
+                || !(host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || host is "127.0.0.1" or "[::1]" or "::1"))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+            await next(context);
+        }));
+    app.MapMcp("/mcp");
+}
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/health", () => Results.Ok(new

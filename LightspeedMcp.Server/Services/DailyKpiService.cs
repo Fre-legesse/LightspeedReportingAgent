@@ -18,6 +18,12 @@ public sealed class DailyKpiService(IDailyKpiRepository repository, ILogger<Dail
         Totals Store(long? id) => id is { } key
             ? stores.TryGetValue(key, out var existing) ? existing : stores[key] = new Totals()
             : unknownStore;
+        // Include the complete Shop catalog, including shops with no qualifying sales.
+        foreach (var shop in data.Shops)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (shop.ShopIdentifier is { } id) Store(id);
+        }
         var revenue = 0m;
         foreach (var sale in sales)
         {

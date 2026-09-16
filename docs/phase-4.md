@@ -42,7 +42,8 @@ are String.
 - Duplicate sale identifiers across stores or conflicting product categories fail
   the report instead of multiplying or assigning ambiguous contributions.
 - Store `shopId` is the Shop business identifier, not the Dataverse row GUID.
-  Only stores with qualifying sales appear. Missing shop metadata produces a null
+  Phase 5 includes the full Shop catalog with zero totals for stores without sales.
+  Missing shop metadata produces a null
   shop name; a missing shop identifier uses a null-ID store group.
 - Missing products contribute no MVP amount and produce a warning.
 - Traffic and conversionRate are always null. Ratios are decimals without rounding.
