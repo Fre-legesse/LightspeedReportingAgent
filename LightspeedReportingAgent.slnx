@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/LightspeedMcp.Server.Tests/LightspeedMcp.Server.Tests.csproj" />
+  </Folder>
   <Project Path="LightspeedMcp.Server/LightspeedMcp.Server.csproj" />
   <Project Path="tests/LightspeedMcp.Diagnostics.Checks/LightspeedMcp.Diagnostics.Checks.csproj" />
 </Solution>

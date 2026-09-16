@@ -14,9 +14,12 @@ var settings = new DataverseOptions
     ApiVersion = "v9.2",
     Tables = new()
     {
-        ["Sale"] = "cr9b1_sale", ["SaleLine"] = "cr9b1_saleline",
-        ["Shop"] = "cr9b1_shop", ["Product"] = "cr9b1_product",
-        ["Employee"] = "cr9b1_employee", ["EmployeeCheckIn"] = "cr9b1_employeecheckin"
+        ["Sale"] = "cr9b1_sale",
+        ["SaleLine"] = "cr9b1_saleline",
+        ["Shop"] = "cr9b1_shop",
+        ["Product"] = "cr9b1_product",
+        ["Employee"] = "cr9b1_employee",
+        ["EmployeeCheckIn"] = "cr9b1_employeecheckin"
     }
 };
 Check(!settings.Validate(new ValidationContext(settings)).Any(), "Valid configuration");

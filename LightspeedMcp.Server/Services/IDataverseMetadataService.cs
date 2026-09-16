@@ -4,5 +4,6 @@ namespace LightspeedMcp.Server.Services;
 
 public interface IDataverseMetadataService
 {
+    Task<DailyKpiSchema> GetDailyKpiSchemaAsync(CancellationToken cancellationToken);
     Task<DataverseDiagnosticResult> DiagnoseAsync(CancellationToken cancellationToken);
 }
