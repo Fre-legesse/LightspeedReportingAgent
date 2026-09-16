@@ -1,0 +1,31 @@
+# .NET build outputs
+**/[Bb]in/
+**/[Oo]bj/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Visual Studio local files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+
+# VS Code local settings
+.vscode/
+*.code-workspace
+
+# User secrets and local publish settings
+secrets.json
+**/UserSecrets/
+*.pubxml
+*.publishsettings
+
+# Environment files
+.env
+.env.*
+*.env
